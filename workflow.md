@@ -66,7 +66,9 @@ _Record the scientific question or research objective as soon as it is known._
 
 ## Agent and tools
 
-_Record the agent and tools being used when known._
+- Claude Code (Sonnet 5.5)
+- `earthaccess` 0.18.0 (Python)
+- NASA `earthdata-mcp` (hosted CMR MCP server, `https://cmr.earthdata.nasa.gov/mcp/v1`), added at local scope
 
 ## Milestones
 
@@ -79,3 +81,27 @@ _Append short, factual entries below. Include only the fields that are relevant.
 - **Outcome:** Successful, partially successful, failed, or blocked.
 - **Evidence:** Relevant output, artifact path, result identifier, or other verifiable evidence.
 - **Human involvement:** Important participant decisions, corrections, or interventions.
+
+### 2026-12-10 — Configured NASA earthdata-mcp
+
+- **Task:** Add the NASA CMR MCP server to Claude Code for dataset discovery.
+- **Resources:** NASA `earthdata-mcp` (CMR), `claude mcp add --transport http`.
+- **Outcome:** Successful.
+- **Evidence:** `claude mcp list` reports `earthdata-mcp ... ✔ Connected`.
+- **Human involvement:** Participant chose the NASA server over the Datalayer and midstac options.
+
+### 2026-12-10 — Virtual Icechunk of PACE chlor_a (3 days, 4 km)
+
+- **Task:** Build a small local virtual Icechunk store of PACE OCI chlorophyll-a from 3 daily 4 km files via `earthaccess.virtualize`.
+- **Resources:** `PACE_OCI_L3M_BGC` v3.2 (`C4184125847-OB_CLOUD`), variable `chlor_a`; `earthaccess[virtualizarr]` 1.0.0, `virtualizarr` 2.8.0, `icechunk` 2.4.1 in `~/venvs/pace-virtual`; `ocean-icechunks-skills` (`virtual-icechunk`) as guidance.
+- **Outcome:** Successful, after two failed starts. (1) `PACE_OCI_L3M_AOP` has no chlorophyll variable; chlor_a is in the BGC product. (2) Virtualizing all variables of an AOP file stalled for minutes (no `.dmrpp` sidecar, `HDFParser` scanning the chunk index of the 172-band Rrs array); killed. Dropping every variable except `chlor_a`, `lat`, `lon` made the build take ~57 s.
+- **Evidence:** `work/build_chla_icechunk.py` committed a local repo (`data/pace_chla_icechunk`, 224 KB, snapshot `3T6PC8FGBG41Q5BH5T40`). `work/check_chla_icechunk.py` reopened it read-only and read a 240x240 off-California subset in 4.1 s: 1451 finite values, range 0.047–1.97.
+- **Human involvement:** Participant asked for `earthaccess` virtualizarr + Icechunk, loaded the ocean-icechunks skills, and narrowed the scope to 3 files and one variable (CHL).
+
+### 2026-12-10 — Published the chlor_a virtual Icechunk to Source Cooperative
+
+- **Task:** Write the same 3-day `chlor_a` virtual store to `ocean-icechunks/test-repo` under `pace/`, and read it back from the public URL.
+- **Resources:** Source Cooperative (S3-compatible, `data.source.coop`), `icechunk.s3_storage`; temporary credentials from `~/.source-coop` (not recorded here).
+- **Outcome:** Successful.
+- **Evidence:** Store at `https://data.source.coop/ocean-icechunks/test-repo/pace/icechunk`, snapshot `Z5P24SQMV6YK5PMQRC3G`. `work/check_chla_remote.py` opened it over the public URL (no destination credentials) and read the same 240x240 subset as the local store: 1451 finite values, range 0.047–1.97. The target prefix was empty beforehand.
+- **Human involvement:** Participant chose the destination and supplied the credentials file.
